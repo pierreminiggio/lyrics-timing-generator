@@ -12,19 +12,20 @@ function render() {
   sheet.replaceChildren(...project.lines.map((line, li) => {
     const row = document.createElement('div');
     row.className = 'line';
-    row.append(...line.words.map((w, wi) => {
+    line.syllables.forEach((w, wi) => {
+      if (w.first) row.append(Object.assign(document.createElement('span'), { className: 'group' }));
       const el = document.createElement('span');
-      el.className = 'word' + (w.start !== null ? ' timed' : '') +
+      el.className = 'syl' + (w.start !== null ? ' timed' : '') +
         (picked && picked.li === li && picked.wi === wi ? ' picked' : '');
       el.textContent = w.text;
       Object.assign(el.dataset, { li, wi });
-      return el;
-    }));
+      row.lastChild.append(el);
+    });
     return row;
   }));
   $('editor').hidden = !picked;
   if (picked) {
-    const w = project.lines[picked.li].words[picked.wi];
+    const w = project.lines[picked.li].syllables[picked.wi];
     $('selected').textContent = `${w.text}: ${w.start ?? '?'} to ${w.end ?? '?'} ms`;
   }
 }
@@ -33,7 +34,7 @@ function use(next) {
   project = next; recorder = Timing.createRecorder(project); picked = null; render();
 }
 
-const wordAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.word');
+const wordAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.syl');
 
 sheet.addEventListener('pointerdown', e => {
   const el = wordAt(e);
@@ -66,18 +67,21 @@ $('speed').oninput = e => {
   $('speedOut').textContent = e.target.value + 'x';
 };
 $('load').onclick = () => {
-  const timed = project.lines.some(l => l.words.some(w => w.start !== null));
+  const timed = project.lines.some(l => l.syllables.some(w => w.start !== null));
   if (timed && !confirm('Replace the lyrics and erase the current timings?')) return;
   use(Timing.parseLyrics($('lyrics').value)); save();
+};
+$('split').onclick = () => {
+  $('lyrics').value = Timing.autoSplit($('lyrics').value, $('lang').value);
 };
 $('offset').onchange = save;
 
 document.querySelectorAll('[data-delta]').forEach(b => b.onclick = () => {
-  Timing.nudge(project.lines[picked.li].words[picked.wi], b.dataset.key, +b.dataset.delta);
+  Timing.nudge(project.lines[picked.li].syllables[picked.wi], b.dataset.key, +b.dataset.delta);
   render(); save();
 });
 $('redo').onclick = () => {
-  const first = project.lines[picked.li].words.find(w => w.start !== null);
+  const first = project.lines[picked.li].syllables.find(w => w.start !== null);
   if (first) audio.currentTime = Math.max(0, first.start / 1000 - 2);
   Timing.clearLine(project, picked.li);
   picked = null; render(); save();
@@ -96,5 +100,5 @@ document.querySelectorAll('[data-export]').forEach(b => b.onclick = () => {
 
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
-  if (saved) { $('lyrics').value = saved.lyrics; $('offset').value = saved.offset; use(saved.project); }
+  if (saved) { $('lyrics').value = saved.lyrics; $('offset').value = saved.offset; use(Timing.upgrade(saved.project)); }
 } catch (e) { /* nothing saved */ }

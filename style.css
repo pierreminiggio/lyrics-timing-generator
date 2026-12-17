@@ -7,6 +7,8 @@ audio, textarea { width:100%; }
 button { font:inherit; padding:.3rem .8rem; }
 #sheet { user-select:none; touch-action:none; font-size:1.6rem; }
 .line { display:flex; flex-wrap:wrap; margin:.6rem 0; }
-.word { padding:.25rem .35rem; cursor:pointer; border-bottom:4px solid transparent; }
-.word.timed { background:var(--sung); color:#1f1b3a; }
-.word.picked { border-bottom-color:var(--pick); }
+.group { display:flex; margin-right:.5rem; }
+.syl { border-right:1px solid #1f1b3a33; padding:.25rem .2rem; cursor:pointer; border-bottom:4px solid transparent; }
+.syl.timed { background:var(--sung); color:#1f1b3a; }
+.syl.picked { border-bottom-color:var(--pick); }
+.syl:last-child { border-right:0; }

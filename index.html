@@ -16,9 +16,12 @@
 <details open>
   <summary>Lyrics</summary>
   <textarea id="lyrics" rows="8" placeholder="Paste the lyrics, one line per sung line"></textarea>
+  <select id="lang" aria-label="Lyrics language"><option value="fr">French</option><option value="en">English</option></select>
+  <button id="split">Split into syllables</button>
+  <p>Syllables are separated by “/”. Fix any wrong split before using the lyrics.</p>
   <button id="load">Use these lyrics</button>
 </details>
-<p>While the song plays, hold the mouse button and sweep along a line as you hear it. Release on pauses. Click a word while paused to adjust it.</p>
+<p>While the song plays, hold the mouse button and sweep along a line as you hear it. Release on pauses. Click a syllable while paused to adjust it.</p>
 <main id="sheet"></main>
 <section id="editor" hidden>
   <strong id="selected"></strong>
@@ -32,7 +35,7 @@
   <label>Reaction delay (ms) <input type="number" id="offset" value="0" step="10"></label>
   <button data-export="json">Export JSON</button>
   <button data-export="lrc">Export LRC (lines)</button>
-  <button data-export="elrc">Export LRC (words)</button>
+  <button data-export="elrc">Export LRC (syllables)</button>
   <button data-export="srt">Export SRT</button>
 </section>
 <script src="timing.js"></script>
