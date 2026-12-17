@@ -1,0 +1,12 @@
+:root { --bg:#eceaf4; --ink:#1f1b3a; --sung:#ffc83d; --pick:#5b3fd6; }
+body { max-width:52rem; margin:auto; padding:1.5rem; background:var(--bg); color:var(--ink);
+  font:1rem/1.5 "Atkinson Hyperlegible", Verdana, sans-serif; }
+section { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; margin:1rem 0; }
+[hidden] { display:none; }
+audio, textarea { width:100%; }
+button { font:inherit; padding:.3rem .8rem; }
+#sheet { user-select:none; touch-action:none; font-size:1.6rem; }
+.line { display:flex; flex-wrap:wrap; margin:.6rem 0; }
+.word { padding:.25rem .35rem; cursor:pointer; border-bottom:4px solid transparent; }
+.word.timed { background:var(--sung); color:#1f1b3a; }
+.word.picked { border-bottom-color:var(--pick); }
